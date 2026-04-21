@@ -21,7 +21,6 @@ from email.mime.image import MIMEImage
 import sentry_sdk
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils.translation import gettext_lazy as _
 
 from issuance.models import CONFIG_URL_ANDROID, CONFIG_URL_IOS, CONFIG_URL_LOGIN, Configuration
 from project import settings
@@ -31,7 +30,7 @@ logger = logging.getLogger("django")
 PATH_LOGO = os.path.join(settings.BASE_DIR, "issuance/static/images/logo_isbe.png")
 
 
-def send_email_user_enrollment(email_to, qr_content):
+def send_email_user_enrollment(email_to, qr_content, lang: None):
     url_ios = Configuration.objects.filter(key=CONFIG_URL_IOS).first()
     url_android = Configuration.objects.filter(key=CONFIG_URL_ANDROID).first()
     url_login = Configuration.objects.filter(key=CONFIG_URL_LOGIN).first()
@@ -43,12 +42,18 @@ def send_email_user_enrollment(email_to, qr_content):
         "qr_content": qr_content,
     }
 
-    email_plaintext_message = render_to_string("email/isbe/user_enrollment.html", context)
-    email_html_message = render_to_string("email/isbe/user_enrollment.html", context)
+    template_name = "email/isbe/user_enrollment.html"
+    title = "Bienvenida y acceso al área privada de ISBE"
+    if lang == "en":
+        template_name = "email/isbe/user_enrollment_en.html"
+        title = "Welcome and Access to the ISBE Private Area"
+
+    email_plaintext_message = render_to_string(template_name, context)
+    email_html_message = render_to_string(template_name, context)
 
     try:
         msg = EmailMultiAlternatives(
-            _("[ISBE] Bienvenida y acceso al área privada de ISBE"),
+            title,
             email_plaintext_message,
             settings.DEFAULT_FROM_EMAIL,
             [email_to],

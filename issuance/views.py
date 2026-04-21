@@ -107,9 +107,7 @@ def representative_issuance(request):
         if not profile:
             raise Exception("PROFILE not configured")
         subject_id = f"{token_data.get('organization_identifier')}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        preauth_result = identify_register_preauth_code(
-            vc_type.value, subject_id, settings.QR_EXPIRATION_TIME
-        )
+        preauth_result = identify_register_preauth_code(vc_type.value, subject_id, settings.QR_EXPIRATION_TIME)
         # {"preauth_code":"52c520b0-b0b6-40c7-8c62-d17b1cce920f","expires_in":300}
         log.info(f"Preauth code registered: {preauth_result}")
         qr_content, qr_ctype = get_qr(preauth_result["preauth_code"])
@@ -130,7 +128,7 @@ def representative_issuance(request):
             employee_id=token_data.get("user_identifier", ""),
         )
         if "email" in token_data and token_data["email"]:
-            send_email_user_enrollment(token_data["email"], qr_content)
+            send_email_user_enrollment(token_data["email"], qr_content, serializer.validated_data.get("lang", ""))
         return HttpResponse(qr_content, content_type=qr_ctype)
     except Exception:
         traceback.print_exc()
@@ -193,9 +191,7 @@ def employee_issuance(request):
         if not vc_type:
             raise Exception("VC type for employee is not configured")
         subject_id = f"{serializer['email'].value}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        preauth_result = identify_register_preauth_code(
-            vc_type.value, subject_id, settings.QR_EMPLOYEE_EXPIRATION_TIME
-        )
+        preauth_result = identify_register_preauth_code(vc_type.value, subject_id, settings.QR_EMPLOYEE_EXPIRATION_TIME)
         # {"preauth_code":"52c520b0-b0b6-40c7-8c62-d17b1cce920f","expires_in":300}
         log.info(f"Preauth code registered: {preauth_result}")
         qr_content, qr_ctype = get_qr(preauth_result["preauth_code"])
@@ -215,7 +211,7 @@ def employee_issuance(request):
             employee_id=serializer.validated_data.get("employeeId", ""),
         )
 
-        send_email_user_enrollment(serializer["email"].value, qr_content)
+        send_email_user_enrollment(serializer["email"].value, qr_content, serializer.validated_data.get("lang", ""))
         return JsonResponse({"message": "sends email with QR to user"}, safe=False)
     except Exception:
         traceback.print_exc()

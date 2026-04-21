@@ -22,10 +22,12 @@ class IssueEmployeeCredentialSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     firstName = serializers.CharField(required=True)
     lastName = serializers.CharField(required=True)
+    lang = serializers.CharField(required=False)
 
 
 class IssueRepresentativeCredentialSerializer(serializers.Serializer):
     power = serializers.ListField(child=serializers.DictField(), required=True)
+    lang = serializers.CharField(required=False)
 
 
 class ListIdentifiersSerializer(serializers.Serializer):

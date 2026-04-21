@@ -39,6 +39,7 @@ from django.utils.translation import gettext_lazy as _
 def readEnvBool(envVarName: str, default: bool) -> bool:
     return (os.environ.get(envVarName) in [True, "true", "TRUE", "True", "1", "t", "T"]) or default
 
+
 def readEnvInt(envVarName: str, default: int) -> int:
     return int(os.environ.get(envVarName, default))
 
@@ -589,7 +590,7 @@ MANAGEMENT_API_URL = os.getenv("MANAGEMENT_API_URL", "")
 
 PROMETHEUS_METRIC_NAMESPACE = os.environ.get("PROMETHEUS_METRIC_NAMESPACE", "")
 
-QR_EXPIRATION_TIME = int(os.environ.get("QR_EXPIRATION_TIME", 500))  # In seconds
+QR_EXPIRATION_TIME = int(os.environ.get("QR_EXPIRATION_TIME", 2 * 24 * 60 * 60))  # In seconds
 QR_EMPLOYEE_EXPIRATION_TIME = int(os.environ.get("QR_EMPLOYEE_EXPIRATION_TIME", 2 * 24 * 60 * 60))  # In seconds
 
 FUNCTION_REQUIRED = "Identity"
